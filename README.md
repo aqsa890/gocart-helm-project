@@ -1,85 +1,182 @@
 <div align="center">
-  <h1><img src="https://gocart-gs.vercel.app/favicon.ico" width="20" height="20" alt="GoCart Favicon">
-   GoCart</h1>
+  <img src="https://gocart-gs.vercel.app/favicon.ico" width="56" height="56" alt="GoCart" />
+  <h1 style="margin:8px 0">GoCart</h1>
+  <p><strong>Open-source multi-vendor e‑commerce platform</strong> — Next.js, Tailwind CSS & Redux Toolkit</p>
   <p>
-    An open-source multi-vendor e-commerce platform built with Next.js and Tailwind CSS.
-  </p>
-  <p>
-    <a href="https://github.com/GreatStackDev/goCart/blob/main/LICENSE.md"><img src="https://img.shields.io/github/license/GreatStackDev/goCart?style=for-the-badge" alt="License"></a>
-    <a href="https://github.com/GreatStackDev/goCart/pulls"><img src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=for-the-badge" alt="PRs Welcome"></a>
-    <a href="https://github.com/GreatStackDev/goCart/issues"><img src="https://img.shields.io/github/issues/GreatStackDev/goCart?style=for-the-badge" alt="GitHub issues"></a>
+    <img src="https://img.shields.io/badge/version-0.1.0-blue?style=for-the-badge" alt="version" />
+    <img src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge" alt="license" />
+    <img src="https://img.shields.io/badge/docker-ready-orange?style=for-the-badge" alt="docker" />
   </p>
 </div>
 
 ---
 
-## 📖 Table of Contents
+## Table of Contents
 
-- [✨ Features](#-features)
-- [🛠️ Tech Stack](#-tech-stack)
-- [🚀 Getting Started](#-getting-started)
-- [🤝 Contributing](#-contributing)
-- [📜 License](#-license)
+- [Preview](#preview)
+- [Features](#features)
+- [Tech Stack](#tech-stack)
+- [Quick Start](#quick-start)
+- [Docker](#docker)
+- [Helm / Kubernetes](#helm--kubernetes)
+- [Environment Variables](#environment-variables)
+- [Project Structure](#project-structure)
+- [Troubleshooting](#troubleshooting)
+- [Contributing](#contributing)
+- [License](#license)
 
 ---
+
+## Preview
+
+Open the app in your browser after starting the server or port-forwarding your service:
+
+- Local: http://localhost:3000
+- Helm / Kubernetes (example): http://localhost:8800
 
 ## Features
 
-- **Multi-Vendor Architecture:** Allows multiple vendors to register, manage their own products, and sell on a single platform.
-- **Customer-Facing Storefront:** A beautiful and responsive user interface for customers to browse and purchase products.
-- **Vendor Dashboards:** Dedicated dashboards for vendors to manage products, view sales analytics, and track orders.
-- **Admin Panel:** A comprehensive dashboard for platform administrators to oversee vendors, products, and commissions.
+- Multi-vendor marketplace with vendor dashboards
+- Responsive storefront with product listing, product pages and cart
+- Admin panel for platform management (stores, coupons, approvals)
+- Product management, ratings, coupons and order summaries
+- Analytics charts (Recharts) for store insights
 
-## 🛠️ Tech Stack <a name="-tech-stack"></a>
+## Tech Stack
 
-- **Framework:** Next.js
-- **Styling:** Tailwind CSS
-- **UI Components:** Lucide React for icons
-- **State Management:** Redux Toolkit
+- Next.js (App Router)
+- React 19, Tailwind CSS, Redux Toolkit
+- Prisma (ORM), Node.js 20
+- Docker, Helm charts, Kubernetes
 
-## 🚀 Getting Started <a name="-getting-started"></a>
+## Quick Start
 
-First, install the dependencies. We recommend using `npm` for this project.
+Prerequisites: Node.js 18+ (Node 20 recommended), npm, Docker (optional), Helm & kubectl (optional)
+
+Clone the repository:
 
 ```bash
-npm install
+git clone <repo-url>
+cd gocart
 ```
 
-Then, run the development server:
+Install dependencies:
+
+```bash
+npm ci
+```
+
+Run in development:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+# Open http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Build & start (production):
 
-You can start editing the page by modifying `app/(public)/page.js`. The page auto-updates as you edit the file.
+```bash
+npm run build
+npm start
+# Open http://localhost:3000
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Outfit](https://vercel.com/font), a new font family for Vercel.
+## Docker
+
+Build the production image:
+
+```bash
+docker build -t gocart:latest .
+```
+
+Run the container (map host port 3000 to container port 3000):
+
+```bash
+docker run --rm -p 3000:3000 gocart:latest
+```
+
+If you prefer a different host port, map like `-p 3001:3000`.
+
+## Helm / Kubernetes
+
+This repo includes a Helm chart in `gocart/` for deploying to Kubernetes.
+
+Lint the chart:
+
+```bash
+helm lint ./gocart
+```
+
+Install the chart (use the bundled `values.yaml` or override):
+
+```bash
+helm install gocart ./gocart -f ./gocart/values.yaml
+```
+
+Find the service and port-forward it to view in the browser:
+
+```bash
+kubectl get svc
+kubectl port-forward svc/<service-name> 8800:80
+# Open http://localhost:8800
+```
+
+## Environment Variables
+
+Copy `.env.example` to `.env.local` and customize:
+
+```bash
+cp .env.example .env.local
+```
+
+Key variables:
+
+- `NEXT_PUBLIC_CURRENCY_SYMBOL` — UI currency symbol (default: `$`)
+- `DATABASE_URL` — (optional) Prisma database connection string
+
+Other environment variables may be required depending on your deployment and database configuration.
+
+## Project Structure
+
+- `app/` — Next.js application routes and pages
+- `components/` — UI components used across the app
+- `gocart/` — Helm chart and `values.yaml`
+- `Dockerfile` — multi-stage production Docker build
+- `prisma/` — Prisma schema and migrations
+
+## Troubleshooting
+
+- Docker build error copying `/app/public`: some repos don't include a top-level `public/` folder. Fixes:
+  - Add an empty `public/` folder, or
+  - Use the fixed `Dockerfile` (it omits copying `public/`).
+- Empty data or missing pages: confirm required env vars and backend services (database, APIs) are configured.
+
+## Contributing
+
+Contributions are welcome — please review [CONTRIBUTING.md](CONTRIBUTING.md) and our [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) before opening PRs.
+
+## License
+
+This project is licensed under the MIT License — see [LICENSE.md](LICENSE.md).
+
+## Acknowledgements
+
+Built with ❤️ using Next.js, Tailwind CSS and the open-source community.
 
 ---
 
-## 🤝 Contributing <a name="-contributing"></a>
+### Architecture (overview)
 
-We welcome contributions! Please see our [CONTRIBUTING.md](./CONTRIBUTING.md) for more details on how to get started.
+```mermaid
+flowchart LR
+  Browser --> NextJS[Next.js Frontend]
+  NextJS --> API[API / Server Routes]
+  API --> Prisma[Prisma ORM]
+  Prisma --> DB[(Database)]
+  NextJS --> CDN[Optional CDN]
+  Kubernetes --> NextJS
+```
 
 ---
 
-## 📜 License <a name="-license"></a>
-
-This project is licensed under the MIT License. See the [LICENSE.md](./LICENSE.md) file for details.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+If you'd like, I can add screenshots, CI badges, or a hosted demo link. Ping me which you'd prefer.
